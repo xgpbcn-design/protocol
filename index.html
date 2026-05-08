@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NanoStar">
+<meta name="theme-color" content="#185FA5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>NanoStar — Protocolos</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f3;
+  color: #1a1a1a;
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.container { max-width: 680px; margin: 0 auto; padding: 1.25rem 1rem 5rem; }
+.header { margin-bottom: 1.5rem; padding-top: env(safe-area-inset-top); }
+.header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+.logo-mark { width: 32px; height: 32px; background: #185FA5; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.logo-mark svg { width: 20px; height: 20px; }
+.header h1 { font-size: 20px; font-weight: 700; color: #1a1a1a; }
+.header p { font-size: 12px; color: #888; padding-left: 42px; }
+.form-card { background: #fff; border: 1px solid #e0ddd6; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.25rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 10px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+select {
+  width: 100%; padding: 10px 32px 10px 12px;
+  border: 1px solid #ddd; border-radius: 10px;
+  background: #fafaf9; color: #1a1a1a;
+  font-size: 14px; cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23aaa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+select:focus { outline: none; border-color: #185FA5; box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+.btn-calc {
+  width: 100%; padding: 13px;
+  background: #185FA5; border: none; border-radius: 10px;
+  color: #fff; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-calc:active { background: #0C447C; transform: scale(0.98); }
+.results { display: none; }
+.results.visible { display: block; }
+.protocol-header { margin-bottom: 1rem; }
+.protocol-header h2 { font-size: 16px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
+.protocol-header p { font-size: 12px; color: #888; margin-top: 2px; }
+.option-block {
+  background: #fff; border: 1px solid #e0ddd6;
+  border-radius: 14px; padding: 1.1rem; margin-bottom: 12px;
+}
+.option-block.first { border: 2px solid #185FA5; }
+.option-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.badge { font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; }
+.badge-1 { background: #E6F1FB; color: #0C447C; }
+.badge-2 { background: #EAF3DE; color: #27500A; }
+.badge-3 { background: #FAEEDA; color: #633806; }
+.option-title { font-size: 14px; font-weight: 700; color: #1a1a1a; }
+.params-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 9px; }
+.param-cell { background: #f7f6f3; border-radius: 9px; padding: 8px 10px; }
+.param-label { font-size: 9px; color: #aaa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+.param-value { font-size: 13px; font-weight: 500; color: #1a1a1a; line-height: 1.35; }
+.info-box { padding: 8px 11px; background: #f7f6f3; border-radius: 9px; border-left: 3px solid #185FA5; margin-top: 7px; }
+.info-box.green { border-left-color: #1D9E75; }
+.info-box.red { border-left-color: #E24B4A; }
+.info-box .param-label { margin-bottom: 2px; }
+.info-box .param-value { font-size: 12px; font-weight: 400; color: #333; }
+.no-result { padding: 2rem; text-align: center; color: #888; font-size: 14px; border: 1px dashed #ddd; border-radius: 14px; background: #fff; }
+.disclaimer { margin-top: 1.5rem; padding: 10px 12px; background: #fff8e6; border-radius: 10px; border-left: 3px solid #EF9F27; font-size: 11px; color: #633806; line-height: 1.5; }
+.version-tag { text-align: center; font-size: 10px; color: #ccc; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-mark">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="10" r="3" fill="#E24B4A"/>
+          <line x1="2" y1="10" x2="13" y2="10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <line x1="6" y1="6" x2="10" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+          <line x1="6" y1="14" x2="10" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+      </div>
+      <h1>NanoStar Protocolos</h1>
+    </div>
+    <p>Aesclepion · Parámetros por indicación y fototipo</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Indicación</label>
+        <select id="indicacion">
+          <option value="">— Seleccionar —</option>
+          <option value="melasma">Melasma (laser toning)</option>
+          <option value="lentigos">Lentigos / Pecas / Manchas café con leche</option>
+          <option value="nevus_ota">Nevus de Ota / Ito</option>
+          <option value="qs_seborreica">Queratosis seborreica</option>
+          <option value="cicatrices">Resurfacing / Cicatrices acné / Atróficas</option>
+          <option value="rejuvenecimiento">Rejuvenecimiento facial</option>
+          <option value="acne">Acné inflamatorio</option>
+          <option value="rosacea">Rosácea / Eritrosis / Poiquilodermia</option>
+          <option value="tatuaje_negro">Tatuaje — negro / azul oscuro</option>
+          <option value="tatuaje_color">Tatuaje — rojo, naranja, amarillo, marrón, púrpura</option>
+          <option value="tatuaje_verde">Tatuaje — verde / azul cielo</option>
+          <option value="depilacion_red">Depilación permanente (Ruby 694)</option>
+          <option value="depilacion_nd">Aclarado de vello (Nd:YAG 1064 OP)</option>
+          <option value="onicomicosis">Onicomicosis</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fototipo</label>
+        <select id="fototipo">
+          <option value="">— —</option>
+          <option value="I">I</option>
+          <option value="II">II</option>
+          <option value="III">III</option>
+          <option value="IV">IV</option>
+          <option value="V">V</option>
+          <option value="VI">VI</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Área (cm²)</label>
+        <select id="area">
+          <option value="10">10 cm²</option>
+          <option value="20">20 cm²</option>
+          <option value="30">30 cm²</option>
+          <option value="50">50 cm²</option>
+          <option value="75">75 cm²</option>
+          <option value="100">100 cm²</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Modelo equipo</label>
+        <select id="modelo">
+          <option value="CMT">C MT — Ruby + Nd:YAG (todas las longitudes de onda)</option>
+          <option value="Y">C/Y — 532 nm + 1064 nm</option>
+          <option value="R">C/R — Ruby 694 nm</option>
+          <option value="C">C — Nd:YAG 1064 nm solo</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calcular()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="white" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Generar protocolo
+    </button>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <div class="disclaimer">
+    ⚕ Solo para uso profesional médico. Basado en NanoStar Treatment Parameters (Aesclepion, Nov 2021). Siempre consultar el manual del equipo y aplicar criterio clínico.
+  </div>
+  <div class="version-tag">v1.0 · 2025</div>
+</div>
+
+<script>
+const DB = {
+  melasma: {
+    name: "Melasma (laser toning)",
+    endpoint: "Eritema leve visible tras el tratamiento",
+    drugDelivery: "Sin contacto con spot completo (punta a 1–2 cm); contacto directo con fraccionado",
+    options: {
+      "I": [
+        { eleccion:1, lambda:"1064 QS", spot:"□ 4×4 / 5×5 mm", fluencia:"1,5–3 J/cm²", vel:"5–10 Hz", pases:"4–6", pulsos10:"2000–3000 (4mm) / 1400–2000 (5mm)", intervalo:"20 días", notas:"Pasos 0,4 J/cm² para endpoint" },
+        { eleccion:2, lambda:"1064 QS ꙰8DF", spot:"Fraccionado 8mm", fluencia:"0,4–0,6 J/cm²", vel:"1–10 Hz", pases:"4–5", pulsos10:"650–850", intervalo:"20 días", notas:"Pasos 0,05 J/cm². Si componente vascular: preferir 8mm DF" },
+        { eleccion:3, lambda:"1064 QS ꙰9HC", spot:"Fraccionado 9mm HC", fluencia:"0,5–0,8 J/cm²", vel:"1–10 Hz", pases:"2", pulsos10:"300", intervalo:"20 días", notas:"~40% cobertura/pase. No combinar fraccionados distintos" }
+      ],
+      "II": [
+        { eleccion:1, lambda:"1064 QS", spot:"□ 4×4 / 5×5 mm", fluencia:"1,5–3 J/cm²", vel:"5–10 Hz", pases:"4–6", pulsos10:"2000–3000 (4mm) / 1400–2000 (5mm)", intervalo:"20 días", notas:"Pasos 0,4 J/cm²" },
+        { eleccion:2, lambda:"1064 QS ꙰8DF", spot:"Fraccionado 8mm", fluencia:"0,4–0,6 J/cm²", vel:"1–10 Hz", pases:"4–5", pulsos10:"650–850", intervalo:"20 días", notas:"Pasos 0,05 J/cm²" },
+        { eleccion:3, lambda:"1064 QS ꙰9HC", spot:"Fraccionado 9mm HC", fluencia:"0,5–0,8 J/cm²", vel:"1–10 Hz", pases:"2", pulsos10:"300", intervalo:"20 días", notas:"No combinar fraccionados distintos en misma sesión" }
+      ],
+      "III": [
+        { eleccion:1, lambda:"1064 QS", spot:"□ 4×4 / 5×5 mm", fluencia:"1,5–2,4 J/cm²", vel:"5–10 Hz", pases:"4–6", pulsos10:"1400–2000 (5mm) / 2000–3000 (4mm)", intervalo:"20 días", notas:"Pasos 0,4 J/cm²" },
+        { eleccion:2, lambda:"694 QS", spot:"□ 3×3 / 4×4 / 5×5 mm", fluencia:"1,4–2,4 J/cm²", vel:"1–3 Hz", pases:"2–3", pulsos10:"1200–1900 (4mm) / 700–1000 (5mm)", intervalo:"20 días", notas:"Pasos 0,2 J/cm². Sin contacto (1–2 cm). Solo CMT/R" },
+        { eleccion:3, lambda:"Mezcla 694→1064 QS ꙰9HC", spot:"Fraccionado 9mm HC", fluencia:"694: 0,55–0,7 / 1064: 0,6–0,8 J/cm²", vel:"1–2 Hz", pases:"2 (~40%)", pulsos10:"300", intervalo:"20 días", notas:"Retraso pulso 10µs. Solo CMT" }
+      ],
+      "IV": [
+        { eleccion:1, lambda:"1064 QS", spot:"□ 4×4 / 5×5 mm", fluencia:"1,4–2,2 J/cm²", vel:"5–10 Hz", pases:"4–6", pulsos10:"1400–2000 (5mm) / 2000–3000 (4mm)", intervalo:"20 días", notas:"Pasos 0,4 J/cm². Alt: 1064 OP 1,6–2,6 J/cm²" },
+        { eleccion:2, lambda:"694 QS", spot:"□ 3×3 / 4×4 / 5×5 mm", fluencia:"0,8–1,8 J/cm²", vel:"1–3 Hz", pases:"2", pulsos10:"1200 (4mm) / 700 (5mm)", intervalo:"20 días", notas:"Pasos 0,2 J/cm². Solo CMT/R" },
+        { eleccion:3, lambda:"Mezcla 694→1064 QS ꙰9HC", spot:"Fraccionado 9mm HC", fluencia:"694: 0,45–0,6 / 1064: 0,4–0,6 J/cm²", vel:"1–2 Hz", pases:"2 (~40%)", pulsos10:"300", intervalo:"20 días", notas:"Retraso pulso 10µs. Solo CMT" }
+      ],
+      "V": [
+        { eleccion:1, lambda:"1064 QS", spot:"□ 4×4 / 5×5 mm", fluencia:"1,4–2,2 J/cm²", vel:"5–10 Hz", pases:"4–6", pulsos10:"1400–2000 (5mm) / 2000–3000 (4mm)", intervalo:"20 días", notas:"⚠ Inicio conservador. Pasos 0,4 J/cm²" },
+        { eleccion:2, lambda:"694 QS ꙰8DF", spot:"Fraccionado 8mm", fluencia:"0,4–0,8 J/cm²", vel:"1–3 Hz", pases:"4–5", pulsos10:"800–1000", intervalo:"20 días", notas:"Pasos 0,05 J/cm². Solo CMT/R" },
+        { eleccion:3, lambda:"1064 QS ꙰8DF", spot:"Fraccionado 8mm", fluencia:"0,4–0,6 J/cm²", vel:"1–10 Hz", pases:"4–5", pulsos10:"650–850", intervalo:"20 días", notas:"Válido todos los fototipos" }
+      ],
+      "VI": [
+        { eleccion:1, lambda:"1064 QS ꙰8DF", spot:"Fraccionado 8mm", fluencia:"0,4–0,6 J/cm²", vel:"1–10 Hz", pases:"4–5", pulsos10:"650–850", intervalo:"20 días", notas:"⚠ Solo fraccionado. Pasos mínimos 0,05 J/cm²" },
+        { eleccion:2, lambda:"694 QS ꙰8DF", spot:"Fraccionado 8mm", fluencia:"0,4–0,8 J/cm²", vel:"1–3 Hz", pases:"4–5", pulsos10:"800–1000", intervalo:"20 días", notas:"Solo CMT/R" },
+        { eleccion:3, lambda:"1064 QS ꙰9HC", spot:"Fraccionado 9mm HC", fluencia:"0,5–0,8 J/cm²", vel:"1–10 Hz", pases:"2", pulsos10:"300", intervalo:"20 días", notas:"~40% cobertura" }
+      ]
+    }
+  },
+  lentigos: {
+    name: "Lentigos / Pecas / Manchas café con leche",
+    endpoint: "Ligera escarcha en superficie de la lesión",
+    drugDelivery: "Sin contacto con spot completo; contacto directo con fraccionado",
+    options: {
+      "I":  [ {eleccion:1,lambda:"532 QS",spot:"□ 2×2–5×5 mm",fluencia:"1–2,2 J/cm²",vel:"1–2 Hz",pases:"1–2",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:"Pasos 0,2 J/cm²"}, {eleccion:2,lambda:"532 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,1–0,2 J/cm²",vel:"1–5 Hz",pases:"8–10",pulsos10:"—",intervalo:"30 días",notas:"Pasos 0,05 J/cm²"}, {eleccion:3,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–6 J/cm²",vel:"1–3 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT/R"} ],
+      "II": [ {eleccion:1,lambda:"532 QS",spot:"□ 2×2–5×5 mm",fluencia:"1–2,2 J/cm²",vel:"1–2 Hz",pases:"1–2",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:"Pasos 0,2 J/cm²"}, {eleccion:2,lambda:"532 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,1–0,2 J/cm²",vel:"1–5 Hz",pases:"8–10",pulsos10:"—",intervalo:"30 días",notas:""}, {eleccion:3,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–6 J/cm²",vel:"1–3 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT/R"} ],
+      "III":[ {eleccion:1,lambda:"532 QS",spot:"□ 2×2–5×5 mm",fluencia:"1–2,2 J/cm²",vel:"1–2 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:""}, {eleccion:2,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–6 J/cm²",vel:"1–3 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT/R"}, {eleccion:3,lambda:"Mezcla 694→532 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"694: 0,8–1,2 / 532: 0,15–0,25 J/cm²",vel:"1–1,5 Hz",pases:"2–3 (~40%)",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT"} ],
+      "IV": [ {eleccion:1,lambda:"532 OP",spot:"□ 2×2–5×5 mm",fluencia:"1,2–2 J/cm²",vel:"1–2 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:"OP si hay vascularización"}, {eleccion:2,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–6 J/cm²",vel:"1–3 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT/R"}, {eleccion:3,lambda:"532 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,1–0,2 J/cm²",vel:"1–5 Hz",pases:"6–8",pulsos10:"—",intervalo:"30 días",notas:""} ],
+      "V":  [ {eleccion:1,lambda:"694 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,4–1 J/cm²",vel:"1–3 Hz",pases:"4–6",pulsos10:"—",intervalo:"30 días",notas:"⚠ Preferir fraccionado. Solo CMT/R"}, {eleccion:2,lambda:"532 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,1–0,2 J/cm²",vel:"1–5 Hz",pases:"6–8",pulsos10:"—",intervalo:"30 días",notas:""}, {eleccion:3,lambda:"532 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"0,25–0,4 J/cm²",vel:"1–2 Hz",pases:"2–3",pulsos10:"—",intervalo:"30 días",notas:""} ],
+      "VI": [ {eleccion:1,lambda:"694 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,4–1 J/cm²",vel:"1–3 Hz",pases:"4–6",pulsos10:"—",intervalo:"30 días",notas:"⚠ Solo fraccionado. CMT/R"}, {eleccion:2,lambda:"532 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,1–0,2 J/cm²",vel:"1–5 Hz",pases:"6–8",pulsos10:"—",intervalo:"30 días",notas:""}, {eleccion:3,lambda:"694 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"1,2–1,8 J/cm²",vel:"1–3 Hz",pases:"1–2",pulsos10:"—",intervalo:"30 días",notas:""} ]
+    }
+  },
+  nevus_ota: {
+    name: "Nevus de Ota / Ito",
+    endpoint: "Ligera escarcha en superficie de la lesión",
+    drugDelivery: "Modo contacto, punta metálica perpendicular a la piel",
+    options: {
+      "I":  [{eleccion:1,lambda:"694 QS",spot:"□ 3×3–5×5 mm",fluencia:"3–7 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Pasos 1 J/cm². Solo CMT/R"},{eleccion:2,lambda:"1064 QS",spot:"□ 3×3–5×5 mm",fluencia:"2–7 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Pasos 0,4–0,6 J/cm²"},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–2 / 1064: 2–5 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Retraso 1µs. Solo CMT"}],
+      "II": [{eleccion:1,lambda:"694 QS",spot:"□ 3×3–5×5 mm",fluencia:"3–7 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Pasos 1 J/cm²"},{eleccion:2,lambda:"1064 QS",spot:"□ 3×3–5×5 mm",fluencia:"2–7 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–2 / 1064: 2–5 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Retraso 1µs"}],
+      "III":[{eleccion:1,lambda:"694 QS",spot:"□ 3×3–5×5 mm",fluencia:"3–7 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:""},{eleccion:2,lambda:"1064 QS",spot:"□ 3×3–5×5 mm",fluencia:"2–7 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–2 / 1064: 2–5 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Retraso 1µs"}],
+      "IV": [{eleccion:1,lambda:"694 QS",spot:"□ 3×3–5×5 mm",fluencia:"1,8–6 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Pasos 1 J/cm²"},{eleccion:2,lambda:"1064 QS",spot:"□ 3×3–5×5 mm",fluencia:"1,5–5 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–2 / 1064: 2–5 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Retraso 1µs"}],
+      "V":  [{eleccion:1,lambda:"1064 QS",spot:"□ 3×3–5×5 mm",fluencia:"1,5–5 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Pasos 0,4–0,6 J/cm²"},{eleccion:2,lambda:"694 QS",spot:"□ 3×3–5×5 mm",fluencia:"1,8–6 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT/R"},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–2 / 1064: 2–5 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Retraso 1µs"}],
+      "VI": [{eleccion:1,lambda:"1064 QS",spot:"□ 3×3–5×5 mm",fluencia:"1,5–5 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"⚠ Inicio conservador"},{eleccion:2,lambda:"694 QS",spot:"□ 3×3–5×5 mm",fluencia:"1,8–4 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Solo CMT/R"},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–2 / 1064: 2–5 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"30 días",notas:"Retraso 1µs"}]
+    }
+  },
+  cicatrices: {
+    name: "Resurfacing / Cicatrices acné / Atróficas",
+    endpoint: "Ligera sensación de calor y eritema moderado (modo PT)",
+    drugDelivery: "Contacto con fraccionado; sin contacto con spot completo (1–2 cm)",
+    options: {
+      "I":  [{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–12 J/cm²",vel:"5–10 Hz",pases:"6–8",pulsos10:"3000–4000 / 1500–2000 (comb.)",intervalo:"30–40 días",notas:"Pasos 1 J/cm²"},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"1,2–1,9 J/cm²",vel:"1–10 Hz",pases:"3–4",pulsos10:"600–800 / 400 (comb.)",intervalo:"30–40 días",notas:"Pasos 0,1–0,2 J/cm²"},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,7–1,3 / 1064: 1,7–2,5 J/cm²",vel:"1–3 Hz",pases:"4–5 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "II": [{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–12 J/cm²",vel:"5–10 Hz",pases:"6–8",pulsos10:"3000–4000",intervalo:"30–40 días",notas:""},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"1,2–1,9 J/cm²",vel:"1–10 Hz",pases:"3–4",pulsos10:"600–800",intervalo:"30–40 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,7–1,3 / 1064: 1,7–2,5 J/cm²",vel:"1–3 Hz",pases:"4–5 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "III":[{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–12 J/cm²",vel:"5–10 Hz",pases:"6–8",pulsos10:"3000–4000",intervalo:"30–40 días",notas:""},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"1,2–1,9 J/cm²",vel:"1–10 Hz",pases:"3–4",pulsos10:"600–800",intervalo:"30–40 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,7–1,3 / 1064: 1,7–2,5 J/cm²",vel:"1–3 Hz",pases:"4–5 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "IV": [{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–11 J/cm²",vel:"5–10 Hz",pases:"5–6",pulsos10:"2500–3000 / 1500–2000 (comb.)",intervalo:"30–40 días",notas:""},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,8–1,3 J/cm²",vel:"1–10 Hz",pases:"3–4",pulsos10:"600–800",intervalo:"30–40 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,5–1,0 / 1064: 1,4–2,0 J/cm²",vel:"1–3 Hz",pases:"2–3 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "V":  [{eleccion:1,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,8–1,3 J/cm²",vel:"1–10 Hz",pases:"3–4",pulsos10:"600–800",intervalo:"30–40 días",notas:"⚠ Iniciar con fraccionado"},{eleccion:2,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–11 J/cm²",vel:"5–10 Hz",pases:"5–6",pulsos10:"2500–3000",intervalo:"30–40 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,5–1,0 / 1064: 1,4–2,0 J/cm²",vel:"1–3 Hz",pases:"2–3 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "VI": [{eleccion:1,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,8–1,3 J/cm²",vel:"1–10 Hz",pases:"3–4",pulsos10:"600–800",intervalo:"30–40 días",notas:"⚠ Solo fraccionado inicial"},{eleccion:2,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–11 J/cm²",vel:"5–10 Hz",pases:"5–6",pulsos10:"2500–3000",intervalo:"30–40 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,5–1,0 / 1064: 1,4–2,0 J/cm²",vel:"1–3 Hz",pases:"2–3 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}]
+    }
+  },
+  rejuvenecimiento: {
+    name: "Rejuvenecimiento facial",
+    endpoint: "Ligero eritema (QS) / Ligera sensación de calor y eritema leve (PT)",
+    drugDelivery: "Contacto con fraccionado; sin contacto con spot completo (1–2 cm)",
+    options: {
+      "I":  [{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–12 J/cm²",vel:"5–10 Hz",pases:"6–8",pulsos10:"3000–4000 / 1500–2000 (comb.)",intervalo:"20 días",notas:"PT para laxitud. Pasos 1 J/cm²"},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,4–1,3 J/cm²",vel:"1–10 Hz",pases:"5–8",pulsos10:"1000–1500 / 500–700 (comb.)",intervalo:"20 días",notas:"Pasos 0,1–0,2 J/cm²"},{eleccion:3,lambda:"Mezcla 694→1064 PT □",spot:"□ 3×3–5×5 mm",fluencia:"694: 4–6 / 1064: 4–6 J/cm²",vel:"1–3 Hz",pases:"4–5",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "II": [{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–12 J/cm²",vel:"5–10 Hz",pases:"6–8",pulsos10:"3000–4000",intervalo:"20 días",notas:""},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,4–1,3 J/cm²",vel:"1–10 Hz",pases:"5–8",pulsos10:"1000–1500",intervalo:"20 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT □",spot:"□ 3×3–5×5 mm",fluencia:"694: 4–6 / 1064: 4–6 J/cm²",vel:"1–3 Hz",pases:"4–5",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "III":[{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–12 J/cm²",vel:"5–10 Hz",pases:"6–8",pulsos10:"3000–4000",intervalo:"20 días",notas:""},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,4–1,3 J/cm²",vel:"1–10 Hz",pases:"5–8",pulsos10:"1000–1500",intervalo:"20 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT □",spot:"□ 3×3–5×5 mm",fluencia:"694: 4–6 / 1064: 4–6 J/cm²",vel:"1–3 Hz",pases:"4–5",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "IV": [{eleccion:1,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–11 J/cm²",vel:"5–10 Hz",pases:"5–6",pulsos10:"2500–3000 / 1500–2000 (comb.)",intervalo:"20 días",notas:""},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,3–1 J/cm²",vel:"1–10 Hz",pases:"4–6",pulsos10:"800–1200 / 400–600 (comb.)",intervalo:"20 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT □",spot:"□ 2×2–5×5 mm",fluencia:"694: 3–5 / 1064: 3–5 J/cm²",vel:"3–4 Hz",pases:"3–4",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "V":  [{eleccion:1,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,3–1 J/cm²",vel:"1–10 Hz",pases:"4–6",pulsos10:"800–1200",intervalo:"20 días",notas:"⚠ Iniciar fraccionado"},{eleccion:2,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–11 J/cm²",vel:"5–10 Hz",pases:"5–6",pulsos10:"2500–3000",intervalo:"20 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,5–1,0 / 1064: 1,4–2,0 J/cm²",vel:"1–3 Hz",pases:"2–3 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}],
+      "VI": [{eleccion:1,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,3–0,8 J/cm²",vel:"1–10 Hz",pases:"4–6",pulsos10:"800–1200",intervalo:"20 días",notas:"⚠ Solo fraccionado"},{eleccion:2,lambda:"1064 PT",spot:"□ 4×4 mm",fluencia:"9–11 J/cm²",vel:"5–10 Hz",pases:"5–6",pulsos10:"2500–3000",intervalo:"20 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"694: 0,5–1,0 / 1064: 1,4–2,0 J/cm²",vel:"1–3 Hz",pases:"2–3 (~10%)",pulsos10:"—",intervalo:"20 días",notas:"Solo CMT"}]
+    }
+  },
+  acne: { name:"Acné inflamatorio", endpoint:"Molestia leve / sensación de calor con eritema moderado", drugDelivery:"Modo sin contacto (1–2 cm). Exclusivamente recool.",
+    options: {
+      "I": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2–4×4 mm",fluencia:"8–14 J/cm²",vel:"4–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:"Pasos 2 J/cm²"}],
+      "II":[{eleccion:1,lambda:"1064 PT",spot:"□ 2×2–4×4 mm",fluencia:"8–14 J/cm²",vel:"4–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:""}],
+      "III":[{eleccion:1,lambda:"1064 PT",spot:"□ 2×2–4×4 mm",fluencia:"8–14 J/cm²",vel:"4–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:""}],
+      "IV":[{eleccion:1,lambda:"1064 PT",spot:"□ 2×2–4×4 mm",fluencia:"7–10 J/cm²",vel:"4–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:"Fluencia reducida. Pasos 2 J/cm²"}],
+      "V": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2–4×4 mm",fluencia:"7–10 J/cm²",vel:"4–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:"⚠ Inicio conservador"}],
+      "VI":[{eleccion:1,lambda:"1064 PT",spot:"□ 2×2–4×4 mm",fluencia:"7–10 J/cm²",vel:"4–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:"⚠ Inicio muy conservador"}]
+    }
+  },
+  rosacea: { name:"Rosácea / Eritrosis / Poiquilodermia", endpoint:"Cambio de color mínimo inmediato (azul/gris claro) sin escarcha", drugDelivery:"Modo contacto con punta metálica en superficie",
+    options: {
+      "I":  [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–20 J/cm²",vel:"2–7 Hz",pases:"3–5 superpuestos",pulsos10:"—",intervalo:"20–30 días",notas:"Pasos 2 J/cm²"},{eleccion:2,lambda:"1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"3–3,9 J/cm²",vel:"2–7 Hz",pases:"1–2 superpuestos",pulsos10:"—",intervalo:"20–30 días",notas:"No combinar fraccionado con spot completo"}],
+      "II": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–20 J/cm²",vel:"2–7 Hz",pases:"3–5",pulsos10:"—",intervalo:"20–30 días",notas:""},{eleccion:2,lambda:"1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"3–3,9 J/cm²",vel:"2–7 Hz",pases:"1–2",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "III":[{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–20 J/cm²",vel:"2–7 Hz",pases:"3–5",pulsos10:"—",intervalo:"20–30 días",notas:""},{eleccion:2,lambda:"1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"3–3,9 J/cm²",vel:"2–7 Hz",pases:"1–2",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "IV": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–18 J/cm²",vel:"2–7 Hz",pases:"3–5",pulsos10:"—",intervalo:"20–30 días",notas:"⚠ Reducir fluencia"},{eleccion:2,lambda:"1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"3–3,9 J/cm²",vel:"2–7 Hz",pases:"1–2",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "V":  [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–16 J/cm²",vel:"2–7 Hz",pases:"3–5",pulsos10:"—",intervalo:"20–30 días",notas:"⚠ Inicio conservador"},{eleccion:2,lambda:"1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"3–3,5 J/cm²",vel:"2–7 Hz",pases:"1–2",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "VI": [{eleccion:1,lambda:"1064 PT ꙰8DF",spot:"Fraccionado 8mm",fluencia:"3–3,5 J/cm²",vel:"2–7 Hz",pases:"1–2",pulsos10:"—",intervalo:"20–30 días",notas:"⚠ Preferir fraccionado"},{eleccion:2,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–16 J/cm²",vel:"2–7 Hz",pases:"3–5",pulsos10:"—",intervalo:"20–30 días",notas:""}]
+    }
+  },
+  qs_seborreica: { name:"Queratosis seborreica", endpoint:"Ligera escarcha en superficie de la lesión", drugDelivery:"Modo contacto",
+    options: {
+      "I":  [{eleccion:1,lambda:"532 QS",spot:"□ 2×2 / 3×3 mm",fluencia:"2–4 J/cm²",vel:"2–5 Hz",pases:"1",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:"Pasos 0,4 J/cm²"}],
+      "II": [{eleccion:1,lambda:"532 QS",spot:"□ 2×2 / 3×3 mm",fluencia:"2–4 J/cm²",vel:"2–5 Hz",pases:"1",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:""}],
+      "III":[{eleccion:1,lambda:"532 QS",spot:"□ 2×2 / 3×3 mm",fluencia:"2–4 J/cm²",vel:"2–5 Hz",pases:"1",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:""}],
+      "IV": [{eleccion:1,lambda:"532 QS",spot:"□ 2×2 / 3×3 mm",fluencia:"2–3,5 J/cm²",vel:"2–5 Hz",pases:"1",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:"⚠ Reducir fluencia inicial"}],
+      "V":  [{eleccion:1,lambda:"532 QS",spot:"□ 2×2 / 3×3 mm",fluencia:"2–3 J/cm²",vel:"2–5 Hz",pases:"1",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:"⚠ Precaución"}],
+      "VI": [{eleccion:1,lambda:"532 QS",spot:"□ 2×2 / 3×3 mm",fluencia:"2–2,5 J/cm²",vel:"2–5 Hz",pases:"1",pulsos10:"Lesión por lesión",intervalo:"30 días",notas:"⚠ Test previo. Máxima precaución"}]
+    }
+  },
+  tatuaje_negro: { name:"Tatuaje — negro / azul oscuro", endpoint:"Ligera escarcha. Se resuelve en <20 min con mínimo sangrado", drugDelivery:"Modo contacto, punta metálica vertical sobre la piel",
+    options: {
+      "I":  [{eleccion:1,lambda:"1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"2–10 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Pasos 1 J/cm². Refrigeración alta"},{eleccion:2,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–7 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Pasos 0,6 J/cm². Solo CMT/R"},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–4 / 1064: 2–7 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Pulso desactivado. Solo CMT"}],
+      "II": [{eleccion:1,lambda:"1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"2–10 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:2,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–7 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT/R"},{eleccion:3,lambda:"Mezcla 694→1064 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"694: 0,8–1,2 / 1064: 0,6–1,1 J/cm²",vel:"1–2 Hz",pases:"2–3 (~40%)",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "III":[{eleccion:1,lambda:"1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"2–10 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:2,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–7 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:3,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,5–4 / 1064: 2–7 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "IV": [{eleccion:1,lambda:"1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"2–7 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:2,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"2,4–7 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT/R"},{eleccion:3,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,8–1,4 J/cm²",vel:"1–5 Hz",pases:"1–2",pulsos10:"—",intervalo:"45–60 días",notas:""}],
+      "V":  [{eleccion:1,lambda:"1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"2–7 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"⚠ Reducir fluencia"},{eleccion:2,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,8–1,4 J/cm²",vel:"1–5 Hz",pases:"1–2",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:3,lambda:"1064 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"0,6–1,2 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""}],
+      "VI": [{eleccion:1,lambda:"1064 QS ꙰8DF",spot:"Fraccionado 8mm",fluencia:"0,8–1,4 J/cm²",vel:"1–5 Hz",pases:"1–2",pulsos10:"—",intervalo:"45–60 días",notas:"⚠ Solo fraccionado inicial"},{eleccion:2,lambda:"1064 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"0,6–1,2 J/cm²",vel:"1–5 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:3,lambda:"1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"2–5 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Precaución extrema"}]
+    }
+  },
+  tatuaje_color: { name:"Tatuaje — rojo, naranja, amarillo, marrón, púrpura", endpoint:"Ligera escarcha en superficie", drugDelivery:"Modo contacto, punta vertical",
+    options: {
+      "I":  [{eleccion:1,lambda:"532 QS",spot:"□ 2×2–4×4 mm",fluencia:"2–4 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Pasos 0,4 J/cm²"}],
+      "II": [{eleccion:1,lambda:"532 QS",spot:"□ 2×2–4×4 mm",fluencia:"2–4 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""}],
+      "III":[{eleccion:1,lambda:"532 QS",spot:"□ 2×2–4×4 mm",fluencia:"2–4 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""}],
+      "IV": [{eleccion:1,lambda:"532 QS",spot:"□ 2×2–5×5 mm",fluencia:"1,6–3,4 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""}],
+      "V":  [{eleccion:1,lambda:"532 QS",spot:"□ 2×2–5×5 mm",fluencia:"1,6–3 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"⚠ Reducir fluencia"}],
+      "VI": [{eleccion:1,lambda:"532 QS",spot:"□ 2×2–5×5 mm",fluencia:"1,6–2,5 J/cm²",vel:"1–10 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"⚠ Inicio conservador"}]
+    }
+  },
+  tatuaje_verde: { name:"Tatuaje — verde / azul cielo", endpoint:"Ligera escarcha en superficie", drugDelivery:"Modo contacto, punta vertical",
+    options: {
+      "I":  [{eleccion:1,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"3–8 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Pasos 0,6 J/cm²"},{eleccion:2,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,8–5 / 1064: 2–9 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "II": [{eleccion:1,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"3–8 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:2,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,8–5 / 1064: 2–9 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "III":[{eleccion:1,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"3–8 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:2,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,8–5 / 1064: 2–9 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "IV": [{eleccion:1,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"3–7 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:""},{eleccion:2,lambda:"Mezcla 694→1064 QS",spot:"□ 2×2–5×5 mm",fluencia:"694: 1,8–5 / 1064: 2–9 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "V":  [{eleccion:1,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"3–6 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"⚠ Reducir fluencia"},{eleccion:2,lambda:"Mezcla 694→1064 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"694: 0,8–1,2 / 1064: 0,6–1,1 J/cm²",vel:"1–2 Hz",pases:"2–3 (~40%)",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}],
+      "VI": [{eleccion:1,lambda:"694 QS",spot:"□ 2×2–5×5 mm",fluencia:"3–5 J/cm²",vel:"1–3 Hz",pases:"1",pulsos10:"—",intervalo:"45–60 días",notas:"⚠ Solo CMT/R"},{eleccion:2,lambda:"Mezcla 694→1064 QS ꙰9HC",spot:"Fraccionado 9mm HC",fluencia:"694: 0,8–1,2 / 1064: 0,6–1,1 J/cm²",vel:"1–2 Hz",pases:"2–3 (~40%)",pulsos10:"—",intervalo:"45–60 días",notas:"Solo CMT"}]
+    }
+  },
+  depilacion_red: { name:"Depilación permanente (Ruby 694 PT)", endpoint:"Evaporación parte exterior del pelo + eritema perifolicular 5–10 min post", drugDelivery:"Modo contacto. Exclusivamente recool. Vello máx 2mm antes.",
+    options: {
+      "I":  [{eleccion:1,lambda:"694 PT",spot:"□ 3×3 / 4×4 mm",fluencia:"10–14 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:">30d facial / >45d cuerpo",notas:"Pasos 2 J/cm²"}],
+      "II": [{eleccion:1,lambda:"694 PT",spot:"□ 3×3 / 4×4 mm",fluencia:"10–14 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:">30d facial / >45d cuerpo",notas:""}],
+      "III":[{eleccion:1,lambda:"694 PT",spot:"□ 3×3 / 4×4 mm",fluencia:"10–14 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:">30d facial / >45d cuerpo",notas:""}],
+      "IV": [{eleccion:1,lambda:"694 PT",spot:"□ 3×3–5×5 mm",fluencia:"8–11 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:">30d facial / >45d cuerpo",notas:"Pasos 2 J/cm²"}],
+      "V":  [{eleccion:1,lambda:"694 PT",spot:"□ 3×3–5×5 mm",fluencia:"8–10 J/cm²",vel:"1–2 Hz",pases:"1",pulsos10:"—",intervalo:">30d facial / >45d cuerpo",notas:"⚠ Reducir fluencia"}],
+      "VI": [{eleccion:1,lambda:"No recomendado",spot:"—",fluencia:"—",vel:"—",pases:"—",pulsos10:"—",intervalo:"—",notas:"⚠ Ruby 694nm NO indicado para fototipo VI. Usar Nd:YAG 1064 OP"}]
+    }
+  },
+  depilacion_nd: { name:"Aclarado de vello (Nd:YAG 1064 OP)", endpoint:"Aclaración inmediata del vello con eritema moderado", drugDelivery:"Modo contacto",
+    options: {
+      "I":  [{eleccion:1,lambda:"1064 OP",spot:"□ 4×4 / 5×5 mm",fluencia:"1,8–3 J/cm²",vel:"2–10 Hz",pases:"2–3",pulsos10:"—",intervalo:"20–30 días",notas:"Pasos 1 J/cm²"}],
+      "II": [{eleccion:1,lambda:"1064 OP",spot:"□ 4×4 / 5×5 mm",fluencia:"1,8–3 J/cm²",vel:"2–10 Hz",pases:"2–3",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "III":[{eleccion:1,lambda:"1064 OP",spot:"□ 4×4 / 5×5 mm",fluencia:"1,8–3 J/cm²",vel:"2–10 Hz",pases:"2–3",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "IV": [{eleccion:1,lambda:"1064 OP",spot:"□ 4×4 / 5×5 mm",fluencia:"1,8–3 J/cm²",vel:"2–10 Hz",pases:"2–3",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "V":  [{eleccion:1,lambda:"1064 OP",spot:"□ 4×4 / 5×5 mm",fluencia:"1,8–2,5 J/cm²",vel:"2–10 Hz",pases:"2–3",pulsos10:"—",intervalo:"20–30 días",notas:""}],
+      "VI": [{eleccion:1,lambda:"1064 OP",spot:"□ 4×4 / 5×5 mm",fluencia:"1,8–2,5 J/cm²",vel:"2–10 Hz",pases:"2–3",pulsos10:"—",intervalo:"20–30 días",notas:""}]
+    }
+  },
+  onicomicosis: { name:"Onicomicosis", endpoint:"Leve molestia / sensación de calor con eritema alrededor de la uña", drugDelivery:"Modo sin contacto (1–2 cm). Superposición máxima: 20%",
+    options: {
+      "I":  [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–20 J/cm²",vel:"5–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:"Pasos 2 J/cm²"}],
+      "II": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–20 J/cm²",vel:"5–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:""}],
+      "III":[{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–20 J/cm²",vel:"5–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:""}],
+      "IV": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–18 J/cm²",vel:"5–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:"Reducir fluencia inicial"}],
+      "V":  [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–16 J/cm²",vel:"5–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:""}],
+      "VI": [{eleccion:1,lambda:"1064 PT",spot:"□ 2×2 / 3×3 mm",fluencia:"12–16 J/cm²",vel:"5–7 Hz",pases:"3–4",pulsos10:"—",intervalo:"7–14 días",notas:""}]
+    }
+  }
+};
+
+function calcPulsos(p, area) {
+  if (!p || p==="—" || p==="Lesión por lesión") return p;
+  const f = area/10;
+  return p.replace(/(\d+)(?:\s*[–\-]\s*(\d+))?/g,(m,a,b)=>{
+    if(b) return Math.round(parseInt(a)*f)+"–"+Math.round(parseInt(b)*f);
+    return isNaN(parseInt(a))?m:Math.round(parseInt(a)*f);
+  });
+}
+
+function calcular() {
+  const ind = document.getElementById("indicacion").value;
+  const ft  = document.getElementById("fototipo").value;
+  const area= parseInt(document.getElementById("area").value);
+  const res = document.getElementById("results");
+
+  if (!ind || !ft) {
+    res.className="results visible";
+    res.innerHTML='<div class="no-result">Selecciona indicación y fototipo.</div>';
+    return;
+  }
+  const data=DB[ind];
+  const opts=data&&data.options[ft];
+  if (!opts||!opts.length) {
+    res.className="results visible";
+    res.innerHTML='<div class="no-result">Sin datos para este fototipo en esta indicación.</div>';
+    return;
+  }
+
+  const badges=["badge-1","badge-2","badge-3"];
+  const labels=["1ª Elección","2ª Elección","3ª Elección"];
+  let html=`<div class="protocol-header"><h2>${data.name}</h2><p>Fototipo ${ft} · Área ${area} cm²</p></div>`;
+
+  opts.forEach((o,i)=>{
+    const p=calcPulsos(o.pulsos10,area);
+    html+=`
+    <div class="option-block ${i===0?'first':''}">
+      <div class="option-header">
+        <span class="badge ${badges[i]||'badge-3'}">${labels[i]||(i+1)+'ª'}</span>
+        <span class="option-title">${o.lambda}</span>
+      </div>
+      <div class="params-grid">
+        <div class="param-cell"><div class="param-label">Spot</div><div class="param-value">${o.spot}</div></div>
+        <div class="param-cell"><div class="param-label">Fluencia</div><div class="param-value">${o.fluencia}</div></div>
+        <div class="param-cell"><div class="param-label">Velocidad</div><div class="param-value">${o.vel}</div></div>
+        <div class="param-cell"><div class="param-label">Pases</div><div class="param-value">${o.pases}</div></div>
+        <div class="param-cell"><div class="param-label">Pulsos (${area} cm²)</div><div class="param-value">${p||'—'}</div></div>
+        <div class="param-cell"><div class="param-label">Intervalo</div><div class="param-value">${o.intervalo}</div></div>
+      </div>
+      <div class="info-box"><div class="param-label">Endpoint clínico</div><div class="param-value">${data.endpoint}</div></div>
+      <div class="info-box green" style="margin-top:6px;"><div class="param-label">Drug delivery / técnica</div><div class="param-value">${data.drugDelivery}</div></div>
+      ${o.notas?`<div class="info-box red" style="margin-top:6px;"><div class="param-label">Notas clínicas</div><div class="param-value">${o.notas}</div></div>`:''}
+    </div>`;
+  });
+
+  res.innerHTML=html;
+  res.className="results visible";
+  document.getElementById("results").scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
